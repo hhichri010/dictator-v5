@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DICTATOR GUARD — Imperial Mini App V5.0</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-deep: #04050a;
+      --bg-card: rgba(13, 17, 29, 0.90);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.22);
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-deep); color: var(--text);
+      min-height: 100vh; overflow-x: hidden;
+    }
+    body { padding-bottom: 90px; position: relative; }
+    #bgParticles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .ambient-glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, var(--accent-soft), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.15), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(251, 191, 36, 0.11), transparent 46%);
+    }
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(4, 5, 10, 0.90);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85); padding: 10px 16px;
+    }
+    .container { max-width: 580px; margin: 0 auto; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; padding: 2px;
+      background: linear-gradient(135deg, var(--accent), #f59e0b, #0ea5e9);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-icon-inner {
+      width: 100%; height: 100%; border-radius: 10px; background: #080b13;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .brand-title { font-size: 14px; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .badge-imp {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+      background: var(--accent-soft); color: #fda4af; border: 1px solid var(--accent);
+    }
+    .brand-sub { font-size: 11px; color: rgba(125, 211, 252, 0.85); margin: 2px 0 0; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-pill {
+      border: 1px solid #334155; background: rgba(15, 23, 42, 0.85); color: #e2e8f0;
+      border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    main { position: relative; z-index: 10; padding: 14px 16px 0; }
+    .tab-panel { display: block; animation: fadeUp 0.22s ease; }
+    .tab-panel.hidden { display: none; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stack > * + * { margin-top: 13px; }
+
+    .card {
+      background: var(--bg-card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 15px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+    .card.neon {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px var(--accent-soft), inset 0 0 18px rgba(56, 189, 248, 0.05);
+    }
+
+    .profile-top { display: flex; align-items: center; gap: 13px; }
+    .avatar-ring {
+      width: 62px; height: 62px; border-radius: 16px; padding: 2px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), #fbbf24, #38bdf8);
+    }
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 14px; background: #0b0f1a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900; color: #fff; overflow: hidden;
+    }
+    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-name-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .user-name { font-size: 16px; font-weight: 800; margin: 0; color: #fff; }
+    .prem-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .prem-badge.hidden { display: none; }
+    .user-handle { font-size: 12px; color: #7dd3fc; font-weight: 600; margin: 3px 0 0; }
+    .id-row { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .id-code {
+      font-family: monospace; font-size: 12px; background: rgba(15, 23, 42, 0.9);
+      color: #fcd34d; padding: 3px 8px; border-radius: 7px; border: 1px solid rgba(51, 65, 85, 0.9);
+    }
+    .btn-mini {
+      border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 7px; cursor: pointer;
+    }
+
+    .bar-wrap { margin-top: 13px; padding-top: 11px; border-top: 1px solid rgba(30, 41, 59, 0.9); }
+    .bar-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; }
+    .bar-track { height: 8px; border-radius: 999px; background: #0f172a; border: 1px solid #1e293b; overflow: hidden; }
+    .bar-fill { width: 40%; height: 100%; background: linear-gradient(90deg, var(--accent), #fbbf24, #38bdf8); border-radius: 999px; transition: width 0.3s ease; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid #1e293b; border-radius: 12px;
+      padding: 8px; text-align: center;
+    }
+    .stat-lbl { font-size: 10px; color: var(--muted); }
+    .stat-val { font-size: 12px; font-weight: 800; margin-top: 2px; }
+
+    .quick-btn {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 11px 6px; text-align: center; color: #fff; cursor: pointer;
+    }
+    .quick-ico {
+      width: 34px; height: 34px; margin: 0 auto 7px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .quick-title { font-size: 12px; font-weight: 800; }
+    .quick-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    .feature-row {
+      display: flex; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid #1e293b; border-radius: 12px; padding: 9px 11px; font-size: 12px; color: #cbd5e1;
+    }
+
+    .btn {
+      width: 100%; border: 1px solid transparent; border-radius: 12px; padding: 10px 12px;
+      font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      color: #fff; font-family: inherit;
+    }
+    .btn-sky { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.42); color: #bae6fd; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.42); color: #a7f3d0; }
+    .btn-rose { background: linear-gradient(90deg, #e11d48, #f43f5e); color: #fff; box-shadow: 0 6px 20px rgba(225, 29, 72, 0.3); }
+    .btn-amber { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .btn-purple { background: rgba(168, 85, 247, 0.2); border-color: rgba(168, 85, 247, 0.45); color: #e9d5ff; }
+
+    .input, select.input {
+      width: 100%; background: rgba(15, 23, 42, 0.92); border: 1px solid #334155;
+      border-radius: 11px; padding: 9px 11px; font-size: 12px; color: #fff; outline: none; font-family: inherit;
+    }
+    .input:focus { border-color: var(--accent); }
+    .label { display: block; font-size: 11px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+
+    .chip {
+      padding: 7px 6px; border-radius: 10px; font-size: 10px; font-weight: 800; cursor: pointer;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; color: #cbd5e1; font-family: inherit; text-align: center;
+    }
+    .chip.active { border-color: var(--accent); background: var(--accent-soft); color: #fff; }
+
+    .canvas-box { border-radius: 12px; overflow: hidden; border: 1px solid #334155; background: #04050a; }
+    canvas.preview-canvas { width: 100%; height: auto; display: block; direction: ltr; }
+
+    .fancy-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .fancy-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 11px; padding: 8px 10px;
+    }
+    .fancy-text { font-size: 12px; font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .arena-stage {
+      position: relative; width: 100%; height: 250px; border-radius: 16px;
+      background: #050811; border: 1px solid #1e293b; overflow: hidden; user-select: none;
+    }
+    .arena-overlay {
+      position: absolute; inset: 0; background: rgba(4, 5, 10, 0.86); z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center;
+    }
+    .arena-overlay.hidden { display: none; }
+    .arena-target {
+      position: absolute; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff;
+      background: linear-gradient(135deg, #f43f5e, #fbbf24);
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.9);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;
+    }
+    .arena-target.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); box-shadow: 0 0 26px rgba(251, 191, 36, 0.95); }
+    .arena-target.bomb { background: linear-gradient(135deg, #334155, #0f172a); border-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.8); }
+    .arena-target.hidden { display: none; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(6, 8, 16, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid #1e293b; padding: 8px 10px;
+    }
+    .nav-grid { max-width: 580px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; border-radius: 12px; padding: 7px 4px;
+      color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: inherit;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(56, 189, 248, 0.16));
+      border-color: var(--accent); color: #fff;
+    }
+
+    .toast {
+      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(16px);
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 60;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--accent);
+      color: #fff; font-size: 12px; font-weight: 700; padding: 8px 16px; border-radius: 999px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <canvas id="bgParticles"></canvas>
+
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand-wrap">
+        <div class="brand-icon"><div class="brand-icon-inner">👑</div></div>
+        <div>
+          <h1 class="brand-title">DICTATOR GUARD <span class="badge-imp">V5.0</span></h1>
+          <p id="liveGreeting" class="brand-sub">Imperial Cyber Mini App</p>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button id="soundToggleBtn" type="button" class="icon-pill">🔊 صوت</button>
+        <div class="icon-pill" style="border-color:rgba(16,185,129,0.4);color:#6ee7b7;">● متصل</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-panel stack">
+      <div class="card neon">
+        <div class="profile-top">
+          <div class="avatar-ring"><div id="userAvatarInner" class="avatar-inner">DG</div></div>
+          <div class="user-meta">
+            <div class="user-name-row">
+              <h2 id="userName" class="user-name">زائر ملكي</h2>
+              <span id="premiumBadge" class="prem-badge hidden">⭐ Premium</span>
+            </div>
+            <p id="userHandle" class="user-handle" dir="ltr">@dictator_user</p>
+            <div class="id-row">
+              <code id="userIdText" class="id-code" dir="ltr">8336708598</code>
+              <button id="copyIdBtn" type="button" class="btn-mini">نسخ ID</button>
+              <button id="copyMentionBtn" type="button" class="btn-mini">نسخ منشن</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-head">
+            <span style="color:#94a3b8;font-weight:700;">الرتبة: <strong id="rankLabel" style="color:#fcd34d;">RECRUIT</strong></span>
+            <span style="color:#7dd3fc;font-weight:800;"><span id="xpCount">0</span> XP</span>
+          </div>
+          <div class="bar-track"><div id="rankBarFill" class="bar-fill"></div></div>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="stat-box"><div class="stat-lbl">التصنيف</div><div id="rankTierShort" class="stat-val" style="color:#fbbf24;">ELITE</div></div>
+          <div class="stat-box"><div class="stat-lbl">اللغة</div><div id="userLang" class="stat-val" style="color:#7dd3fc;">AR</div></div>
+          <div class="stat-box"><div class="stat-lbl">أعلى سكور</div><div id="homeBestScore" class="stat-val" style="color:#34d399;">0</div></div>
+        </div>
+      </div>
+
+      <!-- Daily Reward + Accent Switcher -->
+      <div class="card stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <strong style="font-size:13px;">🎁 المكافأة اليومية (+50 XP)</strong>
+            <div id="dailyStatusText" style="font-size:11px;color:#94a3b8;margin-top:2px;">جاهزة للاستلام اليوم!</div>
+          </div>
+          <button id="claimDailyBtn" type="button" class="btn btn-amber" style="width:auto;padding:8px 14px;">استلام ⚡</button>
+        </div>
+        <div style="border-top:1px solid #1e293b;padding-top:10px;">
+          <span class="label">لون الواجهة (App Accent)</span>
+          <div class="grid-4" id="uiAccentPicker">
+            <button type="button" data-accent="#f43f5e" class="chip active">🔴 قرمزي</button>
+            <button type="button" data-accent="#38bdf8" class="chip">🔵 أزرق</button>
+            <button type="button" data-accent="#fbbf24" class="chip">🟡 ذهبي</button>
+            <button type="button" data-accent="#a855f7" class="chip">🟣 بنفسجي</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <button type="button" data-go="studio" class="quick-btn">
+          <div class="quick-ico" style="background:rgba(244,63,94,0.2);border:1px solid rgba(244,63,94,0.4);">🎨</div>
+          <div class="quick-title">الاستوديو 4.0</div>
+          <div class="quick-sub">6 ثيمات + أنماط</div>
+        </button>
+        <button type="button" data-go="tools" class="quick-btn">
+          <div class="quick-ico" style="background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.4);">🧰</div>
+          <div class="quick-title">20+ أداة</div>
+          <div class="quick-sub">زخرفة وبايو وروابط</div>
+        </button>
+        <button type="button" data-go="arena" class="quick-btn">
+          <div class="quick-ico" style="background:rgba(251,191,36,0.2);border:1px solid rgba(251,191,36,0.4);">⚡</div>
+          <div class="quick-title">التحدي 3.0</div>
+          <div class="quick-sub">تاج ذهبي وقنابل</div>
+        </button>
+      </div>
+
+      <div class="card stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:14px;">🛡️ روابط البوت السريعة</strong>
+          <span class="badge-imp">PRO</span>
+        </div>
+        <div class="grid-2">
+          <button id="openChannelBtn" type="button" class="btn btn-sky">📢 قناة المطور</button>
+          <button id="addGroupBtn" type="button" class="btn btn-emerald">➕ أضفني لمجموعتك</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STUDIO 4.0 -->
+    <section id="tab-studio" class="tab-panel hidden stack">
+      <div class="card neon stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">🎨 استوديو البطاقات 4.0</strong>
+          <span style="font-size:11px;color:#fcd34d;font-weight:700;">1200×650 HD</span>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="studioCanvas" dir="ltr" width="1200" height="650" class="preview-canvas"></canvas>
+        </div>
+
+        <div>
+          <span class="label">الثيم (6 ثيمات فخمة)</span>
+          <div class="grid-6" id="themeSelector">
+            <button type="button" data-theme="crimson" class="chip active">Crimson</button>
+            <button type="button" data-theme="gold" class="chip">Royal Gold</button>
+            <button type="button" data-theme="ice" class="chip">Ice Neon</button>
+            <button type="button" data-theme="emerald" class="chip">Matrix</button>
+            <button type="button" data-theme="violet" class="chip">Phantom</button>
+            <button type="button" data-theme="obsidian" class="chip">Obsidian</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="cardLayoutSelect" class="label">نمط التصميم</label>
+            <select id="cardLayoutSelect" class="input">
+              <option value="crest">Imperial Crest (كلاسيكي)</option>
+              <option value="split">Cyber Split (مزدوج)</option>
+              <option value="minimal">Minimal Dark (هادئ)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cardBadgeSelect" class="label">شارة الرتبة</label>
+            <select id="cardBadgeSelect" class="input">
+              <option value="DICTATOR STUDIO">DICTATOR STUDIO</option>
+              <option value="VIP IMPERIAL">VIP IMPERIAL</option>
+              <option value="KING OF CYBER">KING OF CYBER</option>
+              <option value="BOT DEVELOPER">BOT DEVELOPER</option>
+              <option value="ELITE MEMBER">ELITE MEMBER</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="cardNameInput" class="label">الاسم على البطاقة</label>
+            <input id="cardNameInput" type="text" maxlength="24" class="input" placeholder="DICTATOR ELITE" />
+          </div>
+          <div>
+            <label for="cardTitleInput" class="label">اللقب / الرتبة</label>
+            <input id="cardTitleInput" type="text" maxlength="32" class="input" value="IMPERIAL COMMANDER" />
+          </div>
+        </div>
+
+        <div>
+          <label for="cardBioInput" class="label">سطر إضافي / عبارة أسفل اللقب</label>
+          <input id="cardBioInput" type="text" maxlength="40" class="input" value="SYSTEM VERIFIED // 2026" />
+        </div>
+
+        <div class="grid-3">
+          <label class="feature-row" style="justify-content:space-between;cursor:pointer;padding:8px;">
+            <span style="font-size:11px;">HUD والختم</span>
+            <input id="hudToggle" type="checkbox" checked style="accent-color:var(--accent);" />
+          </label>
+          <label class="feature-row" style="justify-content:space-between;cursor:pointer;padding:8px;">
+            <span style="font-size:11px;">نجوم لامعة</span>
+            <input id="sparkleToggle" type="checkbox" checked style="accent-color:var(--accent);" />
+          </label>
+          <label class="feature-row" style="justify-content:space-between;cursor:pointer;padding:8px;">
+            <span style="font-size:11px;">إطار دائري</span>
+            <input id="circleAvatarToggle" type="checkbox" checked style="accent-color:var(--accent);" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="btn btn-sky" style="cursor:pointer;">
+            <span>🖼️ رفع صورة</span>
+            <input id="avatarUploadInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadCardBtn" type="button" class="btn btn-rose">⬇️ حفظ PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: POWER TOOLS ARSENAL -->
+    <section id="tab-tools" class="tab-panel hidden stack">
+      <!-- 1. Fancy Styler + Glitch (20+ styles) -->
+      <div class="card stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:14px;">✒️ مزخرف الأسماء (20+ زخرفة + رعب)</strong>
+          <button id="glitchBtn" type="button" class="btn-mini" style="background:rgba(168,85,247,0.2);border-color:rgba(168,85,247,0.45);color:#e9d5ff;">توليد رعب 🔥</button>
+        </div>
+        <input id="fancyInput" type="text" class="input" placeholder="اكتب اسمك بالعربي أو الإنجليزي..." />
+        <div id="fancyResults" class="fancy-list"></div>
+      </div>
+
+      <!-- 2. Text Case & Style Converter -->
+      <div class="card stack">
+        <strong style="font-size:14px;">🔤 محول النصوص الذكي</strong>
+        <input id="caseInput" type="text" class="input" placeholder="اكتب كلمة إنجليزية أو عربية للتحويل..." />
+        <div class="grid-4">
+          <button type="button" data-case="upper" class="chip">UPPER</button>
+          <button type="button" data-case="lower" class="chip">lower</button>
+          <button type="button" data-case="spaced" class="chip">S P A C E</button>
+          <button type="button" data-case="reverse" class="chip">عكس 🔁</button>
+        </div>
+        <div class="fancy-row">
+          <span id="caseOutput" class="fancy-text">DICTATOR GUARD</span>
+          <button id="caseCopyBtn" type="button" class="btn-mini">نسخ</button>
+        </div>
+      </div>
+
+      <!-- 3. Pro Bio Builder (20+ bios by category) -->
+      <div class="card stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:14px;">👑 مولّد بايو فخم (20+ عبارة)</strong>
+          <button id="bioShuffleBtn" type="button" class="btn-mini">تغيير 🔄</button>
+        </div>
+        <div class="grid-4" id="bioCatSelector">
+          <button type="button" data-bcat="all" class="chip active">الكل</button>
+          <button type="button" data-bcat="royal" class="chip">ملكي</button>
+          <button type="button" data-bcat="cyber" class="chip">سايبر</button>
+          <button type="button" data-bcat="dark" class="chip">رعب/غموض</button>
+        </div>
+        <div id="bioList" class="fancy-list"></div>
+      </div>
+
+      <!-- 4. Emoji Combos Copier -->
+      <div class="card stack">
+        <strong style="font-size:14px;">✨ زخارف إيموجي جاهزة للنسخ</strong>
+        <div class="grid-2" id="emojiComboGrid"></div>
+      </div>
+
+      <!-- 5. Telegram Link Maker -->
+      <div class="card stack">
+        <strong style="font-size:14px;">🔗 صانع روابط تليجرام المباشرة</strong>
+        <div class="grid-2">
+          <input id="tgLinkUser" type="text" class="input" placeholder="@username" dir="ltr" />
+          <input id="tgLinkMsg" type="text" class="input" placeholder="رسالة جاهزة (اختياري)" />
+        </div>
+        <div class="fancy-row">
+          <code id="tgLinkOut" class="fancy-text" style="color:#7dd3fc;" dir="ltr">https://t.me/username</code>
+          <button id="tgLinkCopyBtn" type="button" class="btn-mini">نسخ</button>
+        </div>
+      </div>
+
+      <!-- 6. Password Generator Pro -->
+      <div class="card stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:14px;">🔐 مولّد كلمات السر</strong>
+          <span id="pwStrength" class="badge-imp" style="border-color:#10b981;color:#6ee7b7;background:rgba(16,185,129,0.18);">خارق 🛡️</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;">
+          <span>الطول: <strong id="pwLenLabel" style="color:#fcd34d;">16</strong></span>
+          <label style="cursor:pointer;"><input id="pwSymToggle" type="checkbox" checked /> رموز خاصة</label>
+        </div>
+        <input id="pwLenRange" type="range" min="8" max="32" value="16" style="width:100%;accent-color:#fbbf24;" />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <code id="pwOutput" class="id-code" style="flex:1;padding:9px 10px;color:#6ee7b7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" dir="ltr"></code>
+          <button id="pwCopyBtn" type="button" class="btn btn-emerald" style="width:auto;padding:9px 12px;">نسخ</button>
+          <button id="pwGenBtn" type="button" class="btn btn-amber" style="width:auto;padding:9px 12px;">توليد</button>
+        </div>
+      </div>
+
+      <!-- 7. Color Picker + ID Analyzer -->
+      <div class="card stack">
+        <strong style="font-size:14px;">🎨 منتقي الألوان + محلل الآيدي</strong>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input id="hexPicker" type="color" value="#f43f5e" style="width:44px;height:36px;border:none;background:none;cursor:pointer;" />
+          <code id="hexCodeOut" class="id-code" dir="ltr">#F43F5E • rgb(244, 63, 94)</code>
+          <button id="hexCopyBtn" type="button" class="btn-mini">نسخ HEX</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="idAnalyzeInput" type="number" class="input" placeholder="أدخل آيدي تليجرام للفحص" dir="ltr" />
+          <button id="idAnalyzeBtn" type="button" class="btn btn-sky" style="width:auto;padding:9px 16px;">فحص</button>
+        </div>
+        <div id="idAnalyzeResult" class="hidden feature-row" style="flex-direction:column;align-items:flex-start;gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ARENA 3.0 -->
+    <section id="tab-arena" class="tab-panel hidden stack">
+      <div class="card neon stack">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">⚡ تحدي سرعة النيون 3.0</strong>
+          <span style="font-size:12px;color:#fcd34d;font-weight:800;">أعلى رقم: <span id="arenaBest">0</span></span>
+        </div>
+
+        <div class="grid-3" id="arenaModePicker">
+          <button type="button" data-dur="15" class="chip active">عادي (15s)</button>
+          <button type="button" data-dur="10" class="chip">سريع (10s)</button>
+          <button type="button" data-dur="25" class="chip">ماراثون (25s)</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-box"><div class="stat-lbl">النقاط</div><div id="arenaScore" class="stat-val" style="font-size:16px;color:#fb7185;">0</div></div>
+          <div class="stat-box"><div class="stat-lbl">الوقت</div><div id="arenaTime" class="stat-val" style="font-size:16px;color:#7dd3fc;">15s</div></div>
+          <div class="stat-box"><div class="stat-lbl">الكومبو</div><div id="arenaCombo" class="stat-val" style="font-size:16px;color:#fbbf24;">x1</div></div>
+          <div class="stat-box"><div class="stat-lbl">الضربات</div><div id="arenaHits" class="stat-val" style="font-size:16px;color:#34d399;">0</div></div>
+        </div>
+
+        <div id="arenaStage" class="arena-stage">
+          <div id="arenaOverlay" class="arena-overlay">
+            <p id="arenaMsg" style="font-size:12px;color:#cbd5e1;font-weight:700;margin:0;">⚡ (+1) • 👑 (+3) • واحذر من القنبلة 💣 (-2)!</p>
+            <button id="arenaStartBtn" type="button" class="btn btn-rose" style="width:auto;padding:10px 22px;">ابدأ التحدي ⚡</button>
+          </div>
+          <button id="arenaTarget" type="button" class="arena-target hidden">⚡</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">تم النسخ بنجاح</div>
+
+  <nav class="bottom-nav">
+    <div class="nav-grid">
+      <button type="button" data-tab="home" class="tab-btn active"><span>🏠</span><span>الرئيسية</span></button>
+      <button type="button" data-tab="studio" class="tab-btn"><span>🎨</span><span>الاستوديو</span></button>
+      <button type="button" data-tab="tools" class="tab-btn"><span>🧰</span><span>الأدوات</span></button>
+      <button type="button" data-tab="arena" class="tab-btn"><span>⚡</span><span>التحدي</span></button>
+    </div>
+  </nav>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    function haptic(style = "light") {
+      try { if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) tg.HapticFeedback.impactOccurred(style); } catch (_) {}
+    }
+    if (tg) {
+      try { tg.ready(); tg.expand(); if (tg.setHeaderColor) tg.setHeaderColor("#04050a"); if (tg.setBackgroundColor) tg.setBackgroundColor("#04050a"); } catch (_) {}
+    }
+
+    // Web Audio Synthesizer (zero external files)
+    let soundOn = true;
+    let audioCtx = null;
+    function playBeep(freq = 540, dur = 0.06, type = "sine") {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      soundOn = !soundOn;
+      document.getElementById("soundToggleBtn").textContent = soundOn ? "🔊 صوت" : "🔇 صامت";
+      if (soundOn) playBeep(660, 0.07);
+    });
+
+    // Live Greeting & Clock
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const greet = h < 12 ? "صباح القوة" : (h < 18 ? "مساء التألق" : "مساء السايبر");
+      const timeStr = now.toLocaleTimeString("en-GB", { hour12: false });
+      document.getElementById("liveGreeting").textContent = `${greet} • ${timeStr}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Starfield
+    (function initStars() {
+      const c = document.getElementById("bgParticles");
+      const ctx = c.getContext("2d");
+      let w = 0, h = 0, stars = [];
+      function resize() {
+        w = c.width = window.innerWidth; h = c.height = window.innerHeight;
+        stars = Array.from({ length: 48 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.5 + 0.4, v: Math.random() * 0.35 + 0.12, a: Math.random() * 0.6 + 0.2 }));
+      }
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          s.y -= s.v;
+          if (s.y < -4) { s.y = h + 4; s.x = Math.random() * w; }
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.a})`;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      window.addEventListener("resize", resize); resize(); tick();
+    })();
+
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {
+      id: 8336708598, first_name: "DICTATOR", last_name: "ELITE", username: "dictator_user", language_code: "ar", is_premium: true
+    };
+    const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Member";
+    const userHandle = tgUser.username ? `@${tgUser.username}` : "بدون يوزر";
+    const initials = fullName.trim().slice(0, 2).toUpperCase();
+
+    document.getElementById("userName").textContent = fullName;
+    document.getElementById("userHandle").textContent = userHandle;
+    document.getElementById("userIdText").textContent = String(tgUser.id);
+    document.getElementById("userLang").textContent = (tgUser.language_code || "ar").toUpperCase();
+    document.getElementById("userAvatarInner").textContent = initials;
+    document.getElementById("cardNameInput").value = fullName.slice(0, 22);
+    document.getElementById("tgLinkUser").value = tgUser.username ? `@${tgUser.username}` : "@image_00";
+
+    if (tgUser.is_premium) document.getElementById("premiumBadge").classList.remove("hidden");
+    if (tgUser.photo_url) {
+      const img = document.createElement("img"); img.src = tgUser.photo_url; img.alt = fullName;
+      const wrap = document.getElementById("userAvatarInner"); wrap.textContent = ""; wrap.appendChild(img);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+    function copyText(text) {
+      haptic("light"); playBeep(620, 0.05);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("تم النسخ بنجاح ✓")).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("تم النسخ بنجاح ✓"); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById("copyIdBtn").addEventListener("click", () => copyText(String(tgUser.id)));
+    document.getElementById("copyMentionBtn").addEventListener("click", () => copyText(`tg://user?id=${tgUser.id}`));
+
+    // UI Accent Switcher
+    document.querySelectorAll("#uiAccentPicker .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        haptic("light"); playBeep(520, 0.05);
+        const col = chip.dataset.accent;
+        document.documentElement.style.setProperty("--accent", col);
+        document.documentElement.style.setProperty("--accent-soft", col + "38");
+        document.querySelectorAll("#uiAccentPicker .chip").forEach(c => c.classList.toggle("active", c === chip));
+      });
+    });
+
+    // XP & Daily Reward
+    let bestScore = 0, userXP = 0, lastDaily = "";
+    try {
+      bestScore = Number(localStorage.getItem("dg_best_score") || "0");
+      userXP = Number(localStorage.getItem("dg_xp") || "0");
+      lastDaily = localStorage.getItem("dg_last_daily") || "";
+    } catch (_) {}
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    function updateRankUI() {
+      document.getElementById("arenaBest").textContent = String(bestScore);
+      document.getElementById("homeBestScore").textContent = String(bestScore);
+      document.getElementById("xpCount").textContent = String(userXP);
+      const totalPower = bestScore * 5 + userXP;
+      let rank = "RECRUIT • LVL 1", tier = "NEWBIE", pct = 25;
+      if (totalPower >= 500) { rank = "DICTATOR SUPREME • LVL 99"; tier = "SUPREME"; pct = 100; }
+      else if (totalPower >= 250) { rank = "IMPERIAL LEGEND • LVL 50"; tier = "LEGEND"; pct = 82; }
+      else if (totalPower >= 100) { rank = "CYBER KNIGHT • LVL 20"; tier = "KNIGHT"; pct = 58; }
+      document.getElementById("rankLabel").textContent = rank;
+      document.getElementById("rankTierShort").textContent = tier;
+      document.getElementById("rankBarFill").style.width = `${pct}%`;
+      if (lastDaily === todayKey) {
+        document.getElementById("dailyStatusText").textContent = "تم استلام مكافأة اليوم ✓";
+        document.getElementById("claimDailyBtn").textContent = "مُستَلَمة ✓";
+      }
+    }
+    updateRankUI();
+
+    document.getElementById("claimDailyBtn").addEventListener("click", () => {
+      if (lastDaily === todayKey) { showToast("استلمت مكافأة اليوم بالفعل!"); return; }
+      haptic("medium"); playBeep(780, 0.12);
+      userXP += 50; lastDaily = todayKey;
+      try { localStorage.setItem("dg_xp", String(userXP)); localStorage.setItem("dg_last_daily", lastDaily); } catch (_) {}
+      updateRankUI();
+      showToast("تم إضافة +50 XP لحسابك! 🎁");
+    });
+
+    function switchTab(tabName) {
+      haptic("light"); playBeep(480, 0.04);
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      if (tabName === "studio") drawStudioCard();
+    }
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.go)));
+
+    document.getElementById("openChannelBtn").addEventListener("click", () => {
+      const url = "https://t.me/image_00";
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+    });
+    document.getElementById("addGroupBtn").addEventListener("click", () => {
+      const botUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.receiver && tg.initDataUnsafe.receiver.username) || "";
+      const url = botUser ? `https://t.me/${botUser}?startgroup=true` : "https://t.me/image_00";
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+    });
+
+    // Studio 4.0
+    const THEMES = {
+      crimson:  { bg: "#0a060c", pri: "#dc2644", sec: "#38bdf8", text: "#fecdd3" },
+      gold:     { bg: "#0c0a06", pri: "#fbbf24", sec: "#f59e0b", text: "#fef3c7" },
+      ice:      { bg: "#060c12", pri: "#38bdf8", sec: "#818cf8", text: "#e0f2fe" },
+      emerald:  { bg: "#050d0a", pri: "#10b981", sec: "#34d399", text: "#d1fae5" },
+      violet:   { bg: "#090612", pri: "#a855f7", sec: "#ec4899", text: "#f3e8ff" },
+      obsidian: { bg: "#06070a", pri: "#e2e8f0", sec: "#94a3b8", text: "#f8fafc" }
+    };
+    let currentTheme = "crimson";
+    let uploadedAvatarImg = null;
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+      else {
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      }
+    }
+
+    function drawStudioCard() {
+      const canvas = document.getElementById("studioCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.textAlign = "left";
+      try { ctx.direction = "ltr"; } catch (_) {}
+      const W = canvas.width, H = canvas.height;
+      const t = THEMES[currentTheme] || THEMES.crimson;
+      const showHud = document.getElementById("hudToggle").checked;
+      const showSparkles = document.getElementById("sparkleToggle").checked;
+      const circleAv = document.getElementById("circleAvatarToggle").checked;
+      const layout = document.getElementById("cardLayoutSelect").value;
+      const badgeTxt = document.getElementById("cardBadgeSelect").value;
+      const nameVal = (document.getElementById("cardNameInput").value || fullName).trim().toUpperCase();
+      const titleVal = (document.getElementById("cardTitleInput").value || "IMPERIAL COMMANDER").trim().toUpperCase();
+      const bioVal = (document.getElementById("cardBioInput").value || "SYSTEM VERIFIED // 2026").trim().toUpperCase();
+
+      ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+
+      if (layout === "split") {
+        ctx.fillStyle = t.pri + "18";
+        ctx.fillRect(W * 0.62, 0, W * 0.38, H);
+      }
+
+      if (showHud) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)"; ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      }
+
+      if (showSparkles) {
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        for (let i = 0; i < 42; i++) {
+          const sx = ((i * 197 + tgUser.id) % (W - 80)) + 40;
+          const sy = ((i * 131 + 47) % (H - 80)) + 40;
+          ctx.beginPath(); ctx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const grad = ctx.createRadialGradient(940, 240, 20, 940, 240, 340);
+      grad.addColorStop(0, t.pri + "58"); grad.addColorStop(1, "transparent");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      if (layout !== "minimal") {
+        ctx.strokeStyle = t.pri; ctx.lineWidth = 4;
+        roundRectPath(ctx, 24, 24, W - 48, H - 48, 30); ctx.stroke();
+      }
+
+      if (showHud) {
+        ctx.strokeStyle = t.sec; ctx.lineWidth = 5; const m = 44, l = 34;
+        [[m, m + l, m, m, m + l, m], [W - m - l, m, W - m, m, W - m, m + l],
+         [m, H - m - l, m, H - m, m + l, H - m], [W - m - l, H - m, W - m, H - m, W - m, H - m - l]].forEach(p => {
+          ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[4], p[5]); ctx.stroke();
+        });
+      }
+
+      ctx.fillStyle = "rgba(18, 22, 34, 0.92)"; ctx.strokeStyle = t.pri; ctx.lineWidth = 2;
+      roundRectPath(ctx, 72, 74, 320, 44, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = t.text; ctx.font = "bold 20px sans-serif";
+      ctx.fillText(badgeTxt, 102, 103);
+
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 52px sans-serif";
+      ctx.fillText(nameVal.slice(0, 20), 72, 248);
+
+      ctx.fillStyle = t.sec; ctx.font = "bold 27px sans-serif";
+      ctx.fillText(titleVal.slice(0, 30), 72, 308);
+
+      ctx.fillStyle = "rgba(226, 232, 240, 0.72)"; ctx.font = "bold 20px sans-serif";
+      ctx.fillText(bioVal.slice(0, 38), 72, 362);
+
+      ctx.fillStyle = t.pri; ctx.font = "bold 21px monospace";
+      ctx.fillText(`UID // ${tgUser.id}`, 72, 428);
+
+      if (showHud) {
+        ctx.fillStyle = t.pri;
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++)
+          if ((r + c + tgUser.id) % 2 === 0) ctx.fillRect(1020 + c * 14, 505 + r * 14, 10, 10);
+      }
+
+      ctx.save();
+      if (circleAv) {
+        ctx.beginPath(); ctx.arc(955, 290, 132, 0, Math.PI * 2);
+      } else {
+        roundRectPath(ctx, 955 - 132, 290 - 132, 264, 264, 34);
+      }
+      ctx.fillStyle = "#0e1320"; ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = t.pri; ctx.stroke();
+
+      if (uploadedAvatarImg) {
+        ctx.clip(); ctx.drawImage(uploadedAvatarImg, 955 - 132, 290 - 132, 264, 264);
+      } else {
+        ctx.fillStyle = t.text; ctx.font = "900 72px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(initials, 955, 315);
+      }
+      ctx.restore();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.8)"; ctx.font = "bold 17px sans-serif";
+      ctx.fillText("DICTATOR GUARD • IMPERIAL V5.0", 72, H - 62);
+    }
+
+    document.querySelectorAll("#themeSelector .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        haptic("light"); currentTheme = chip.dataset.theme;
+        document.querySelectorAll("#themeSelector .chip").forEach(c => c.classList.toggle("active", c === chip));
+        drawStudioCard();
+      });
+    });
+    ["cardLayoutSelect", "cardBadgeSelect", "hudToggle", "sparkleToggle", "circleAvatarToggle"].forEach(id => {
+      document.getElementById(id).addEventListener("change", drawStudioCard);
+    });
+    ["cardNameInput", "cardTitleInput", "cardBioInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", drawStudioCard);
+    });
+    document.getElementById("avatarUploadInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => { uploadedAvatarImg = img; drawStudioCard(); showToast("تم إضافة صورتك على البطاقة ✓"); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("downloadCardBtn").addEventListener("click", () => {
+      haptic("medium"); playBeep(720, 0.08);
+      const link = document.createElement("a");
+      link.download = `dictator_card_${tgUser.id}.png`;
+      link.href = document.getElementById("studioCanvas").toDataURL("image/png");
+      link.click(); showToast("تم تجهيز الصورة للتحميل ✓");
+    });
+
+    // Tools: 20+ Fancy Templates
+    const FANCY_TEMPLATES = [
+      t => `꧁༒☬ ${t} ☬༒꧂`, t => `♛『 ${t} 』♛`, t => `⚡ 𖤍 ${t} 𖤍 ⚡`,
+      t => `★彡 ${t} 彡★`, t => `𓆩 ${t} 𓆪`, t => `༺ ${t} ༻`,
+      t => `•——[ ${t} ]——•`, t => `『⚜️ ${t} ⚜️』`, t => `☠️ ⫷ ${t} ⫸ ☠️`,
+      t => `❖ ── ${t} ── ❖`, t => `『👑』 ${t} 『👑』`, t => `么 ${t} 么`,
+      t => `ツ ${t} ツ`, t => `๖ۣۜ${t}๖ۣۜ`, t => `◈═ ${t} ═◈`,
+      t => `꧁𓊈 ${t} 𓊉꧂`, t => `◥ ${t} ◤`, t => `【⚡ ${t} ⚡】`,
+      t => `✧･ﾟ: * ${t} *:･ﾟ✧`, t => `༺🛡️ ${t} 🛡️༻`
+    ];
+    function makeGlitch(text) {
+      const marks = ["\u030d", "\u030e", "\u0304", "\u0305", "\u033f", "\u0311", "\u0306", "\u0310", "\u0352", "\u0357", "\u0351", "\u0307"];
+      return text.split("").map(ch => ch + marks[Math.floor(Math.random() * marks.length)] + marks[Math.floor(Math.random() * marks.length)]).join("");
+    }
+    function renderFancy(text, withGlitch = false) {
+      const val = (text || "DICTATOR").trim();
+      const box = document.getElementById("fancyResults"); box.innerHTML = "";
+      const list = FANCY_TEMPLATES.map(fn => fn(val));
+      if (withGlitch) list.unshift(`🩸 ${makeGlitch(val)} 🩸`);
+      list.forEach(styled => {
+        const row = document.createElement("div"); row.className = "fancy-row";
+        const span = document.createElement("span"); span.className = "fancy-text"; span.textContent = styled;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-mini"; btn.textContent = "نسخ";
+        btn.addEventListener("click", () => copyText(styled));
+        row.append(span, btn); box.appendChild(row);
+      });
+    }
+    document.getElementById("fancyInput").addEventListener("input", e => renderFancy(e.target.value));
+    document.getElementById("glitchBtn").addEventListener("click", () => {
+      haptic("medium"); renderFancy(document.getElementById("fancyInput").value || fullName, true);
+    });
+    renderFancy(fullName);
+
+    // Case Converter
+    document.querySelectorAll("[data-case]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const raw = (document.getElementById("caseInput").value || fullName).trim();
+        const mode = btn.dataset.case;
+        let out = raw;
+        if (mode === "upper") out = raw.toUpperCase();
+        else if (mode === "lower") out = raw.toLowerCase();
+        else if (mode === "spaced") out = raw.split("").join(" ");
+        else if (mode === "reverse") out = raw.split("").reverse().join("");
+        document.getElementById("caseOutput").textContent = out;
+      });
+    });
+    document.getElementById("caseCopyBtn").addEventListener("click", () => copyText(document.getElementById("caseOutput").textContent));
+
+    // 20+ Bios by Category
+    const BIOS = [
+      { cat: "royal", txt: "👑 لا أبحث عن القمة، أنا من يصنعها." },
+      { cat: "royal", txt: "⚜️ هيبة حضور تغني عن ألف كلمة." },
+      { cat: "royal", txt: "🏆 القليل من الغموض يصنع كل الفارق." },
+      { cat: "royal", txt: "🦅 نحلق فوق الضجيج بصمت الملوك." },
+      { cat: "royal", txt: "✨ أصنع طريقي بنفسي ولا أتبع أحداً." },
+      { cat: "cyber", txt: "⚡ IMPERIAL CYBER EDITION • V5.0" },
+      { cat: "cyber", txt: "🛡️ Silent mind, lethal focus." },
+      { cat: "cyber", txt: "💻 Coding the future in dark mode." },
+      { cat: "cyber", txt: "🛰️ Encrypted soul // Public presence." },
+      { cat: "cyber", txt: "⚙️ Powered by precision & speed." },
+      { cat: "dark", txt: "🖤 الهدوء يسبق العاصفة دائماً." },
+      { cat: "dark", txt: "☠️ لا تثق بالظلال فهي تتبعك في النور فقط." },
+      { cat: "dark", txt: "🌑 في صمتي أشياء لا تُقال." },
+      { cat: "dark", txt: "🩸 من لا يخشى الظلام، يملك الليل." },
+      { cat: "dark", txt: "🕸️ ملامح هادئة وعقل لا ينام." },
+      { cat: "royal", txt: "🔥 𝐃𝐈𝐂𝐓𝐀𝐓𝐎𝐑 𝐄𝐋𝐈𝐓𝐄 • 𝟐𝟎𝟐𝟔" },
+      { cat: "cyber", txt: "🌐 System Online • Access Restricted" },
+      { cat: "dark", txt: "⚡ بين السحاب والظلام، أكتب قصتي." },
+      { cat: "royal", txt: "💎 نادرون كالذهب، لا نُكرر." },
+      { cat: "cyber", txt: "🎯 Zero limits. Pure execution." }
+    ];
+    let bioCat = "all";
+    function renderBios() {
+      const box = document.getElementById("bioList"); box.innerHTML = "";
+      const pool = bioCat === "all" ? BIOS : BIOS.filter(b => b.cat === bioCat);
+      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 5);
+      picked.forEach(item => {
+        const row = document.createElement("div"); row.className = "fancy-row";
+        const span = document.createElement("span"); span.className = "fancy-text"; span.textContent = item.txt;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn-mini"; btn.textContent = "نسخ";
+        btn.addEventListener("click", () => copyText(item.txt));
+        row.append(span, btn); box.appendChild(row);
+      });
+    }
+    document.querySelectorAll("#bioCatSelector .chip").forEach(c => {
+      c.addEventListener("click", () => {
+        bioCat = c.dataset.bcat;
+        document.querySelectorAll("#bioCatSelector .chip").forEach(x => x.classList.toggle("active", x === c));
+        renderBios();
+      });
+    });
+    document.getElementById("bioShuffleBtn").addEventListener("click", renderBios);
+    renderBios();
+
+    // Emoji Combos
+    const EMOJI_COMBOS = ["👑⚡🔥", "🛡️⚔️🩸", "🖤🦅✨", "💎🚀🌌", "☠️🕸️🌑", "🎯💥🏆"];
+    const emojiGrid = document.getElementById("emojiComboGrid");
+    EMOJI_COMBOS.forEach(em => {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "chip";
+      btn.style.fontSize = "14px"; btn.textContent = em;
+      btn.addEventListener("click", () => copyText(em));
+      emojiGrid.appendChild(btn);
+    });
+
+    // Telegram Link Maker
+    function updateTgLink() {
+      const u = (document.getElementById("tgLinkUser").value || "username").trim().replace(/^@+/, "");
+      const m = document.getElementById("tgLinkMsg").value.trim();
+      const base = `https://t.me/${u || "username"}`;
+      document.getElementById("tgLinkOut").textContent = m ? `${base}?text=${encodeURIComponent(m)}` : base;
+    }
+    document.getElementById("tgLinkUser").addEventListener("input", updateTgLink);
+    document.getElementById("tgLinkMsg").addEventListener("input", updateTgLink);
+    document.getElementById("tgLinkCopyBtn").addEventListener("click", () => copyText(document.getElementById("tgLinkOut").textContent));
+    updateTgLink();
+
+    // Password Generator Pro
+    function generatePassword() {
+      const len = Number(document.getElementById("pwLenRange").value);
+      const useSym = document.getElementById("pwSymToggle").checked;
+      document.getElementById("pwLenLabel").textContent = String(len);
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789" + (useSym ? "!@#$%^&*_-" : "");
+      let out = "";
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById("pwOutput").textContent = out;
+      const st = document.getElementById("pwStrength");
+      st.textContent = len >= 16 && useSym ? "خارق 🛡️" : (len >= 12 ? "قوي ⚡" : "متوسط ⚠️");
+    }
+    document.getElementById("pwLenRange").addEventListener("input", generatePassword);
+    document.getElementById("pwSymToggle").addEventListener("change", generatePassword);
+    document.getElementById("pwGenBtn").addEventListener("click", generatePassword);
+    document.getElementById("pwCopyBtn").addEventListener("click", () => copyText(document.getElementById("pwOutput").textContent));
+    generatePassword();
+
+    // Color Picker
+    document.getElementById("hexPicker").addEventListener("input", e => {
+      const hex = e.target.value.toUpperCase();
+      const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+      document.getElementById("hexCodeOut").textContent = `${hex} • rgb(${r}, ${g}, ${b})`;
+    });
+    document.getElementById("hexCopyBtn").addEventListener("click", () => copyText(document.getElementById("hexPicker").value.toUpperCase()));
+
+    // ID Analyzer
+    document.getElementById("idAnalyzeBtn").addEventListener("click", () => {
+      const raw = Number(document.getElementById("idAnalyzeInput").value);
+      const box = document.getElementById("idAnalyzeResult");
+      if (!raw || raw <= 0) { showToast("أدخل آيدي صحيح أولاً"); return; }
+      let era = "2024 – 2026 (حساب حديث)";
+      if (raw < 100_000_000) era = "2013 – 2015 (حساب قديم جداً / أسطوري)";
+      else if (raw < 500_000_000) era = "2016 – 2018 (حساب قديم)";
+      else if (raw < 1_500_000_000) era = "2019 – 2021 (حساب متوسط)";
+      else if (raw < 5_500_000_000) era = "2022 – 2023 (حساب شائع)";
+      box.innerHTML = `<div><span style="color:#94a3b8;">التاريخ التقريبي:</span> <strong style="color:#fcd34d;">${era}</strong></div>` +
+                      `<div><span style="color:#94a3b8;">رابط المنشن:</span> <code style="color:#7dd3fc;" dir="ltr">tg://user?id=${raw}</code></div>`;
+      box.classList.remove("hidden");
+    });
+
+    // Arena 3.0
+    let arenaDur = 15, arenaScore = 0, arenaLeft = 15, arenaCombo = 1, arenaHits = 0, arenaTimer = null, targetType = "normal";
+    const arenaStage = document.getElementById("arenaStage");
+    const arenaTarget = document.getElementById("arenaTarget");
+    const arenaOverlay = document.getElementById("arenaOverlay");
+
+    document.querySelectorAll("#arenaModePicker .chip").forEach(c => {
+      c.addEventListener("click", () => {
+        arenaDur = Number(c.dataset.dur);
+        document.getElementById("arenaTime").textContent = `${arenaDur}s`;
+        document.querySelectorAll("#arenaModePicker .chip").forEach(x => x.classList.toggle("active", x === c));
+      });
+    });
+
+    function moveTarget() {
+      const maxX = Math.max(20, arenaStage.clientWidth - 62);
+      const maxY = Math.max(20, arenaStage.clientHeight - 62);
+      arenaTarget.style.left = `${Math.floor(Math.random() * maxX)}px`;
+      arenaTarget.style.top = `${Math.floor(Math.random() * maxY)}px`;
+      const r = Math.random();
+      targetType = r < 0.16 ? "bomb" : (r < 0.36 ? "gold" : "normal");
+      arenaTarget.classList.toggle("gold", targetType === "gold");
+      arenaTarget.classList.toggle("bomb", targetType === "bomb");
+      arenaTarget.textContent = targetType === "gold" ? "👑" : (targetType === "bomb" ? "💣" : "⚡");
+    }
+
+    document.getElementById("arenaStartBtn").addEventListener("click", () => {
+      haptic("medium"); playBeep(600, 0.08);
+      clearInterval(arenaTimer);
+      arenaScore = 0; arenaLeft = arenaDur; arenaCombo = 1; arenaHits = 0;
+      document.getElementById("arenaScore").textContent = "0";
+      document.getElementById("arenaTime").textContent = `${arenaLeft}s`;
+      document.getElementById("arenaCombo").textContent = "x1";
+      document.getElementById("arenaHits").textContent = "0";
+      arenaOverlay.classList.add("hidden");
+      arenaTarget.classList.remove("hidden");
+      moveTarget();
+
+      arenaTimer = setInterval(() => {
+        arenaLeft -= 1;
+        document.getElementById("arenaTime").textContent = `${arenaLeft}s`;
+        if (arenaLeft <= 0) {
+          clearInterval(arenaTimer);
+          arenaTarget.classList.add("hidden");
+          arenaOverlay.classList.remove("hidden");
+          userXP += Math.max(0, arenaScore);
+          try { localStorage.setItem("dg_xp", String(userXP)); } catch (_) {}
+          if (arenaScore > bestScore) {
+            bestScore = arenaScore;
+            try { localStorage.setItem("dg_best_score", String(bestScore)); } catch (_) {}
+            document.getElementById("arenaMsg").textContent = `رقم قياسي جديد: ${arenaScore} نقطة! (+${arenaScore} XP) 🔥`;
+          } else {
+            document.getElementById("arenaMsg").textContent = `انتهى الوقت! نتيجتك: ${arenaScore} نقطة (+${Math.max(0, arenaScore)} XP)`;
+          }
+          updateRankUI();
+        }
+      }, 1000);
+    });
+
+    arenaTarget.addEventListener("click", () => {
+      haptic("light");
+      if (targetType === "bomb") {
+        arenaScore = Math.max(0, arenaScore - 2);
+        arenaCombo = 1;
+        playBeep(180, 0.12, "sawtooth");
+      } else {
+        const pts = targetType === "gold" ? 3 : 1;
+        arenaScore += pts;
+        arenaHits += 1;
+        arenaCombo = arenaHits >= 20 ? 3 : (arenaHits >= 10 ? 2 : 1);
+        playBeep(targetType === "gold" ? 880 : 620, 0.06);
+      }
+      document.getElementById("arenaScore").textContent = String(arenaScore);
+      document.getElementById("arenaCombo").textContent = `x${arenaCombo}`;
+      document.getElementById("arenaHits").textContent = String(arenaHits);
+      moveTarget();
+    });
+
+    drawStudioCard();
+  </script>
+</body>
+</html>
